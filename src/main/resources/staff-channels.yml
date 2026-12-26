@@ -1,0 +1,3 @@
+# Staff entries are created automatically when a player with staffchat.use joins or uses staff chat.
+# Fill the IDs manually (channel IDs and the Discord user ID, in quotes). Keep the UUID as the stable identity; names may change.
+staff: {}

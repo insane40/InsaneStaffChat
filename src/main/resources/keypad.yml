@@ -1,0 +1,14 @@
+# Textures for the PIN keypad buttons (number heads).
+# Open a head on minecraft-heads.com (for example "Quartz 1"), copy its
+# "Minecraft-URL" and paste it between the quotes. A base64 "Value" also works.
+# Empty = a quartz block with the digit as its stack count (1 shows no count).
+# Changes apply the next time the keypad opens.
+"1": ""
+"2": ""
+"3": ""
+"4": ""
+"5": ""
+"6": ""
+"7": ""
+"8": ""
+"9": ""

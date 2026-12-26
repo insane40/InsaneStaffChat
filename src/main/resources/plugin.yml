@@ -1,0 +1,33 @@
+name: InsaneStaffChat
+version: 1.2.0
+main: com.insanestaffchat.InsaneStaffChat
+api-version: '1.21'
+softdepend: [LuckPerms]
+author: InsaneDevelopment
+description: Private staff chat and per-staff Discord chat/command logging.
+commands:
+  sc:
+    description: Toggle or send a staff chat message.
+    usage: /sc [message]
+  staffchat:
+    description: Toggle or send a staff chat message.
+    usage: /staffchat [message]
+  admin:
+    description: InsaneStaffChat administration.
+    usage: /admin <announcement|staffchat>
+    permission: staffchat.admin
+  adminpin:
+    description: Reset a staff PIN.
+    usage: /adminpin reset <playername>
+    permission: staffchat.admin
+  pinchange:
+    description: Change your staff PIN.
+    usage: /pinchange
+    permission: staffchat.use
+permissions:
+  staffchat.use:
+    description: Allows use of staff chat.
+    default: op
+  staffchat.admin:
+    description: Allows administration and reload of InsaneStaffChat.
+    default: op

@@ -1,0 +1,58 @@
+# InsaneStaffChat - InsaneDevelopment
+
+prefix: "&8[&#9B00FF&lInsaneStaffChat&8]"
+
+staff-chat:
+  # Players with staffchat.use receive staff chat regardless of their local chat toggle.
+  # {rank} is the LuckPerms prefix, or the group name if the group has no prefix.
+  format: "{prefix} {rank} &d{player} &8» &f{message}"
+  # Set true only if you want recipients to toggle staff chat before receiving messages.
+  require-toggle-to-receive: false
+
+discord:
+  enabled: false
+  # Keep this token private. Do not share it or upload it to public repositories.
+  bot-token: "PUT_BOT_TOKEN_HERE"
+  # Message formats are in discord-format.yml.
+  command-logger:
+    enabled: true
+    log-timestamp: true
+    # Commands matching these first words are not logged to avoid exposing passwords.
+    ignored-command-roots:
+      - login
+      - l
+      - register
+      - reg
+      - changepassword
+      - changepw
+      - cp
+      - authme:login
+      - authme login
+      - authme:register
+      - authme register
+      - authme:reg
+      - authme reg
+      - authme:changepassword
+      - authme:changepw
+      - authme:cp
+      - authme changepassword
+      - authme changepw
+      - msg
+      - r
+      - reply
+      - m
+      - t
+      - whisper
+      - pm
+      - tell
+      - w
+      - minecraft:msg
+      - essentials:msg
+      - pinchange
+
+pin-security:
+  enabled: true
+  require-pin-every-join: true
+  # Wrong PINs allowed before the player is kicked and locked out.
+  max-attempts: 5
+  lockout-seconds: 300

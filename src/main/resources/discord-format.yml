@@ -1,0 +1,21 @@
+# Discord embed formats. Reload with /sc reload.
+# Placeholders: {player} {discord_user} {message} {command} {staffchat} {arrow} {rank}
+# {discord_user} pings the ID set in staff-channels.yml (the name is used if it is empty).
+arrow: "➜"
+
+command:
+  color: "#0A7CFF"
+  title: "{player} Run"
+  description: "{discord_user} Runned This Command `{command}`"
+  footer: "Staff Chat: {staffchat}"
+  staffchat-enabled: "Enabled"
+  staffchat-disabled: "Disabled"
+
+chat:
+  color: "#0A7CFF"
+  global:
+    description: "**{player}** {arrow} {message}"
+    footer: "Player Messaged In Global"
+  staff:
+    description: "**{player}** {arrow} {message}"
+    footer: "Player Messaged in staff chat"
