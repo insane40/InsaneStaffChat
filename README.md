@@ -49,11 +49,11 @@ Discord integration is one-way (Minecraft to Discord). Create channels manually 
 
 ## Compatibility note
 
-This project is compiled against Paper API 1.21.4 with Java 21. It has **not** been compiled or tested in this environment (Gradle is unavailable here), and compatibility with later releases including 26.x is not claimed. Test on a staging server before production use. The legacy Bukkit async chat event is used for compatibility with the existing staff-chat listener and may need migration for newer Paper chat APIs.
+This project is compiled against Paper API 1.21.4 with Java 21. Compatibility with later releases including 26.x is not claimed. Test on a staging server before production use. The legacy Bukkit async chat event is used for compatibility with the existing staff-chat listener and may need migration for newer Paper chat APIs.
 
 ## Ranks
 
-`{rank}` in `staff-chat.format` and `discord.staff-chat-format` shows the sender's LuckPerms prefix, or the group name if there is no prefix. It is empty without LuckPerms.
+`{rank}` in `staff-chat.format` and `discord-format.yml` shows the sender's LuckPerms prefix, or the group name if there is no prefix. It is empty without LuckPerms.
 
 ## Discord formats
 
