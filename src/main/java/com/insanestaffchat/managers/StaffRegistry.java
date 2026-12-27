@@ -7,6 +7,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public class StaffRegistry {
@@ -56,6 +58,20 @@ public class StaffRegistry {
                 save();
             }
         }
+    }
+
+    /** Staff who have joined at least once: UUID to last seen name. */
+    public synchronized Map<UUID, String> known() {
+        Map<UUID, String> known = new LinkedHashMap<>();
+        ConfigurationSection staff = yaml.getConfigurationSection("staff");
+        for (String key : staff.getKeys(false)) {
+            String uuid = staff.getString(key + ".uuid");
+            String name = staff.getString(key + ".name");
+            if (uuid == null || name == null) continue;
+            try { known.put(UUID.fromString(uuid), name); }
+            catch (IllegalArgumentException ignored) { /* hand-edited entry */ }
+        }
+        return known;
     }
 
     private String safeKey(String name) {

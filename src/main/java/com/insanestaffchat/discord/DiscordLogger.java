@@ -56,6 +56,20 @@ public final class DiscordLogger {
         send(channel, "chat.color", staffChat ? "chat.staff" : "chat.global", markdown, plain, false);
     }
 
+    /** Join and leave notices go to the staff member's own chat channel. */
+    public void presence(Player player, boolean joined) {
+        if (!plugin.getConfig().getBoolean("discord.enabled", false)
+                || !plugin.getConfig().getBoolean("discord.join-leave", true)) return;
+        String channel = plugin.staff().getChannelId(player, "chat-channel-id");
+        if (channel == null || channel.isBlank()) return;
+
+        String name = escape(player.getName());
+        String id = plugin.staff().getChannelId(player, "discord-user-id");
+        String text = fill(plugin.messages().raw(joined ? "discord-staff-join" : "discord-staff-leave"),
+                Map.of("player", name, "discord_user", mention(id, name)));
+        if (!text.isBlank()) plugin.discord().sendText(channel, text);
+    }
+
     public void command(Player player, String command, boolean staffChatOn) {
         String channel = plugin.staff().getChannelId(player, "commands-channel-id");
         if (channel == null || channel.isBlank()) return;

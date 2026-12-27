@@ -60,4 +60,21 @@ public class DiscordManager {
             plugin.getLogger().warning("Could not send Discord message: " + e.getMessage());
         }
     }
+
+    /** A plain message. The mention is shown but does not notify anyone. */
+    public void sendText(String channelId, String text) {
+        if (!isConnected()) return;
+        TextChannel channel = jda.getTextChannelById(channelId.trim());
+        if (channel == null) {
+            plugin.getLogger().warning("Configured Discord text channel not found: " + channelId);
+            return;
+        }
+        try {
+            channel.sendMessage(text).setAllowedMentions(java.util.Collections.emptyList()).queue(
+                    success -> {},
+                    error -> plugin.getLogger().warning("Could not send Discord message: " + error.getMessage()));
+        } catch (RuntimeException e) {
+            plugin.getLogger().warning("Could not send Discord message: " + e.getMessage());
+        }
+    }
 }

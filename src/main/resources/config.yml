@@ -2,6 +2,9 @@
 
 prefix: "&8[&#9B00FF&lInsaneStaffChat&8]"
 
+# true: staff can change their own PIN with /pinchange.
+ownpinchange: true
+
 staff-chat:
   # Players with staffchat.use receive staff chat regardless of their local chat toggle.
   # {rank} is the LuckPerms prefix, or the group name if the group has no prefix.
@@ -14,6 +17,8 @@ discord:
   # Keep this token private. Do not share it or upload it to public repositories.
   bot-token: "PUT_BOT_TOKEN_HERE"
   # Message formats are in discord-format.yml.
+  # Post join and leave notices in each staff member's chat channel.
+  join-leave: true
   command-logger:
     enabled: true
     log-timestamp: true
@@ -53,6 +58,21 @@ discord:
 pin-security:
   enabled: true
   require-pin-every-join: true
+  # Number of digits required for newly registered PINs (4-12).
+  digit-length: 6
   # Wrong PINs allowed before the player is kicked and locked out.
   max-attempts: 5
   lockout-seconds: 300
+
+staff-join-leave:
+  enabled: true
+  # The join and leave texts are in messages.yml (staff-join, staff-leave).
+  # Run each time a staff member joins, after the PIN is verified. {player} = their name.
+  # "player: <command>" runs as the player. "console: <command>" runs from the console.
+  # Turns the join commands on or off without deleting the list.
+  join-commands-enabled: true
+  join-commands: []
+  # Example:
+  # join-commands:
+  #   - "console: effect give {player} minecraft:night_vision infinite 0 true"
+  #   - "player: fly"

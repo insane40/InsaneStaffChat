@@ -1,33 +1,39 @@
 name: InsaneStaffChat
-version: 1.2.0
+version: 2.0.0
 main: com.insanestaffchat.InsaneStaffChat
 api-version: '1.21'
-softdepend: [LuckPerms]
+softdepend: [LuckPerms, PlaceholderAPI]
 author: InsaneDevelopment
 description: Private staff chat and per-staff Discord chat/command logging.
 commands:
-  sc:
-    description: Toggle or send a staff chat message.
-    usage: /sc [message]
   staffchat:
-    description: Toggle or send a staff chat message.
-    usage: /staffchat [message]
-  admin:
-    description: InsaneStaffChat administration.
-    usage: /admin <announcement|staffchat>
-    permission: staffchat.admin
-  adminpin:
-    description: Reset a staff PIN.
-    usage: /adminpin reset <playername>
-    permission: staffchat.admin
-  pinchange:
-    description: Change your staff PIN.
-    usage: /pinchange
+    description: Staff chat and staff tools.
+    aliases: [sc]
+    usage: /staffchat
+    permission: staffchat.use;staffchat.pinchange.other;staffchat.announcement.global;staffchat.announcement.staff;staffchat.reload;staffchatadmin.toggleother
+  staff:
+    description: List staff members.
+    usage: /staff list
     permission: staffchat.use
+  pinchange:
+    description: Change your own staff PIN.
+    usage: /pinchange
 permissions:
   staffchat.use:
-    description: Allows use of staff chat.
+    description: Staff chat, staff list and join notices.
     default: op
-  staffchat.admin:
-    description: Allows administration and reload of InsaneStaffChat.
+  staffchat.pinchange.other:
+    description: Change another staff member's PIN.
+    default: op
+  staffchat.announcement.global:
+    description: Send an announcement to everyone.
+    default: op
+  staffchat.announcement.staff:
+    description: Send an announcement to staff.
+    default: op
+  staffchat.reload:
+    description: Reload the plugin.
+    default: op
+  staffchatadmin.toggleother:
+    description: Turn another staff member's staff chat on or off.
     default: op

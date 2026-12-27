@@ -2,10 +2,10 @@ package com.insanestaffchat.security;
 
 import com.insanestaffchat.InsaneStaffChat;
 import com.insanestaffchat.managers.ColorUtil;
+import com.insanestaffchat.managers.Perms;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -41,7 +41,6 @@ import java.util.regex.Pattern;
 
 public final class PinSecurity implements Listener {
     private static final Pattern TEXTURE = Pattern.compile("(?:texture/|^)([0-9a-fA-F]{30,})");
-    private static final int PIN_LENGTH = 6;
 
     /** Marks inventories created by this plugin, so they are not identified by title. */
     private static final class Keypad implements InventoryHolder {
@@ -59,6 +58,10 @@ public final class PinSecurity implements Listener {
     private final Map<UUID, Long> lockedUntil = new ConcurrentHashMap<>();
     private final Set<UUID> authenticated = ConcurrentHashMap.newKeySet();
     private final Set<UUID> changing = ConcurrentHashMap.newKeySet();
+
+    /** An admin who is typing a new PIN for someone else. */
+    private record Target(UUID uuid, String name) {}
+    private final Map<UUID, Target> setting = new ConcurrentHashMap<>();
 
     public PinSecurity(InsaneStaffChat plugin) {
         this.plugin = plugin;
@@ -80,8 +83,20 @@ public final class PinSecurity implements Listener {
 
     private boolean enabled() { return plugin.getConfig().getBoolean("pin-security.enabled", true); }
 
+    /** The length for new PINs, from config.yml. */
+    private int configuredLength() {
+        return Math.max(4, Math.min(12, plugin.getConfig().getInt("pin-security.digit-length", 6)));
+    }
+
+    /** A registered PIN keeps its own length, so changing the config does not break it. */
+    private int pinLength(UUID uuid) {
+        return setting.containsKey(uuid) ? configuredLength() : data.getInt(uuid + ".length", configuredLength());
+    }
+
+    public boolean hasPin(UUID uuid) { return data.contains(uuid + ".hash"); }
+
     public boolean isAuthenticated(Player p) {
-        return !enabled() || !p.hasPermission("staffchat.use") || authenticated.contains(p.getUniqueId());
+        return !enabled() || !Perms.any(p) || authenticated.contains(p.getUniqueId());
     }
 
     public boolean isKeypad(Inventory inventory) { return inventory.getHolder() instanceof Keypad; }
@@ -116,6 +131,12 @@ public final class PinSecurity implements Listener {
         open(p, "pin-current");
     }
 
+    /** /staffchat pinchange <staff> */
+    public void startSet(Player admin, UUID target, String name) {
+        setting.put(admin.getUniqueId(), new Target(target, name));
+        open(admin, "pin-other-prompt");
+    }
+
     private String ip(Player p) {
         return p.getAddress() == null ? "unknown" : p.getAddress().getAddress().getHostAddress();
     }
@@ -132,16 +153,22 @@ public final class PinSecurity implements Listener {
         YamlConfiguration heads = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "keypad.yml"));
         for (int digit = 1; digit <= 9; digit++) inv.setItem(digit - 1, button(heads, digit));
         p.openInventory(inv);
-        p.sendMessage(plugin.messages().get(messageKey));
+        Target target = setting.get(uuid);
+        p.sendMessage(plugin.messages().get(messageKey).replace("{length}", String.valueOf(pinLength(uuid)))
+                .replace("{player}", target == null ? p.getName() : target.name()));
     }
 
     /** The title says what to do and shows one dot per digit typed. */
     private String title(UUID uuid) {
-        String key = changing.contains(uuid) ? "pin-title-current"
+        Target target = setting.get(uuid);
+        String key = target != null ? (pending.containsKey(uuid) ? "pin-title-other-confirm" : "pin-title-other")
+                : changing.contains(uuid) ? "pin-title-current"
                 : data.contains(uuid + ".hash") ? "pin-title-enter"
                 : pending.containsKey(uuid) ? "pin-title-confirm" : "pin-title-register";
         int typed = entered.getOrDefault(uuid, "").length();
-        return plugin.messages().get(key) + (typed == 0 ? "" : " §8" + "•".repeat(typed));
+        String text = plugin.messages().get(key);
+        if (target != null) text = text.replace("{player}", target.name());
+        return text + (typed == 0 ? "" : " §8" + "•".repeat(typed));
     }
 
     private void updateTitle(Player p) {
@@ -201,7 +228,7 @@ public final class PinSecurity implements Listener {
 
         // There is no Enter button: the PIN is submitted on the last digit.
         String pin = entered.getOrDefault(uuid, "") + action;
-        if (pin.length() < PIN_LENGTH) {
+        if (pin.length() < pinLength(uuid)) {
             entered.put(uuid, pin);
             updateTitle(p);
             return;
@@ -213,6 +240,11 @@ public final class PinSecurity implements Listener {
     private void submit(Player p, String pin) {
         UUID uuid = p.getUniqueId();
         String id = uuid.toString();
+
+        if (setting.containsKey(uuid)) {
+            submitForOther(p, pin);
+            return;
+        }
 
         if (!data.contains(id + ".hash")) {
             String first = pending.get(uuid);
@@ -230,10 +262,12 @@ public final class PinSecurity implements Listener {
                 return;
             }
             data.set(id + ".hash", hash(pin));
+            data.set(id + ".length", pin.length());
             data.set(id + ".last-ip", ip(p));
             save();
             authenticated.add(uuid);
             later(p::closeInventory);
+            later(p::updateCommands);
             p.sendMessage(plugin.messages().get("pin-registered"));
             return;
         }
@@ -252,11 +286,46 @@ public final class PinSecurity implements Listener {
             return;
         }
 
+        // PINs made by older versions have no saved length yet.
+        data.set(id + ".length", pin.length());
         data.set(id + ".last-ip", ip(p));
         save();
         authenticated.add(uuid);
         later(p::closeInventory);
         p.sendMessage(plugin.messages().get("pin-login-success"));
+    }
+
+    private void submitForOther(Player admin, String pin) {
+        UUID uuid = admin.getUniqueId();
+        String first = pending.remove(uuid);
+        if (first == null) {
+            pending.put(uuid, pin);
+            updateTitle(admin);
+            return;
+        }
+        if (!first.equals(pin)) {
+            admin.sendMessage(plugin.messages().get("pin-other-mismatch"));
+            updateTitle(admin);
+            return;
+        }
+        Target target = setting.remove(uuid);
+        later(admin::closeInventory);
+        if (!admin.hasPermission(Perms.PINCHANGE_OTHER)) return;
+
+        String id = target.uuid().toString();
+        data.set(id + ".hash", hash(pin));
+        data.set(id + ".length", pin.length());
+        data.set(id + ".last-ip", null);
+        save();
+        failures.remove(target.uuid());
+        lockedUntil.remove(target.uuid());
+        admin.sendMessage(plugin.messages().get("pin-other-done").replace("{player}", target.name()));
+        Player online = Bukkit.getPlayer(target.uuid());
+        if (online != null) {
+            online.sendMessage(plugin.messages().get("pin-changed-by-admin"));
+            online.updateCommands();
+            updateTitle(online);
+        }
     }
 
     private void wrongPin(Player p) {
@@ -292,6 +361,7 @@ public final class PinSecurity implements Listener {
     public void close(InventoryCloseEvent e) {
         if (!(e.getPlayer() instanceof Player p) || !isKeypad(e.getInventory())) return;
         changing.remove(p.getUniqueId());
+        if (setting.remove(p.getUniqueId()) != null) pending.remove(p.getUniqueId());
         if (!plugin.isEnabled() || isAuthenticated(p)) return;
         // Closing is how a mistyped digit is cleared: the keypad comes back empty.
         entered.put(p.getUniqueId(), "");
@@ -310,6 +380,7 @@ public final class PinSecurity implements Listener {
         entered.remove(uuid);
         pending.remove(uuid);
         changing.remove(uuid);
+        setting.remove(uuid);
         // failures and lockouts are kept on purpose, so relogging does not reset them
     }
 
@@ -319,15 +390,14 @@ public final class PinSecurity implements Listener {
         }
     }
 
-    public boolean reset(String name) {
-        OfflinePlayer target = Bukkit.getOfflinePlayer(name);
-        UUID uuid = target.getUniqueId();
-        if (!data.contains(uuid + ".hash")) return false;
+    /** Removes a PIN, so a new one is created on the next join. */
+    public boolean reset(UUID uuid) {
+        if (!hasPin(uuid)) return false;
         data.set(uuid.toString(), null);
         save();
         failures.remove(uuid);
         lockedUntil.remove(uuid);
-        Player online = target.getPlayer();
+        Player online = Bukkit.getPlayer(uuid);
         if (online != null) {
             authenticated.remove(uuid);
             online.kickPlayer(plugin.messages().get("admin-pin-reset-kick"));

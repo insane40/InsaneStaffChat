@@ -17,8 +17,8 @@ public final class PinChangeCommand implements CommandExecutor {
             plugin.messages().send(sender, "player-only");
             return true;
         }
-        if (!player.hasPermission("staffchat.use")) {
-            plugin.messages().send(player, "no-permission");
+        if (!plugin.getConfig().getBoolean("ownpinchange", true)) {
+            plugin.messages().send(player, "pin-own-disabled");
             return true;
         }
         if (args.length != 0) {

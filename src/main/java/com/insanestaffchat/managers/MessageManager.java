@@ -41,6 +41,12 @@ public class MessageManager {
         return ColorUtil.color(value.replace("{prefix}", plugin.getConfig().getString("prefix", "")));
     }
 
+    /** The text as written, for Discord. */
+    public String raw(String key) {
+        String value = messages.getString("messages." + key);
+        return value == null ? "" : value;
+    }
+
     public void send(CommandSender sender, String key) {
         sender.sendMessage(get(key));
     }

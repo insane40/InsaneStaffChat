@@ -17,7 +17,7 @@ public class ChatListener implements Listener {
     public ChatListener(InsaneStaffChat plugin) {
         this.plugin = plugin;
         // Command executor is shared by both aliases.
-        this.commandHandler = (StaffChatCommand) plugin.getCommand("sc").getExecutor();
+        this.commandHandler = plugin.staffChat();
     }
 
     @SuppressWarnings("deprecation")

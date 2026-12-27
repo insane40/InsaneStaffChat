@@ -29,19 +29,10 @@ public class CommandLogger implements Listener {
             return;
         }
 
-        // "/sc <message>" is already logged as a staff chat message.
-        if (!event.isCancelled() && isStaffChatMessage(command)) return;
-
         // One tick later, so the footer shows the state after a "/sc" toggle.
         // Logs attempts, including unknown and permission-denied commands.
         Bukkit.getScheduler().runTask(plugin, () -> plugin.discordLog()
                 .command(player, command, plugin.staffChat().isToggled(player.getUniqueId())));
-    }
-
-    static boolean isStaffChatMessage(String command) {
-        String[] words = normalize(command).split(" ");
-        return words.length > 1 && (words[0].equals("sc") || words[0].equals("staffchat"))
-                && !words[1].equals("reload");
     }
 
     /** True if the command must never reach Discord. */

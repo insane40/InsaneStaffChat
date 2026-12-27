@@ -12,10 +12,10 @@ public final class AnnouncementChatListener implements Listener {
  @EventHandler(priority=EventPriority.LOWEST)
  public void chat(AsyncPlayerChatEvent e){
   Player p=e.getPlayer(); String message=e.getMessage();
-  if(!plugin.adminTools().hasActiveFlow(p)) return;
+  if(!plugin.announcements().hasActiveFlow(p)) return;
   e.setCancelled(true);
-  Bukkit.getScheduler().runTask(plugin,()->plugin.adminTools().handleChat(p,message));
+  Bukkit.getScheduler().runTask(plugin,()->plugin.announcements().handleChat(p,message));
  }
  @EventHandler
- public void quit(PlayerQuitEvent e){plugin.adminTools().cancelFlow(e.getPlayer());}
+ public void quit(PlayerQuitEvent e){plugin.announcements().cancelFlow(e.getPlayer());}
 }

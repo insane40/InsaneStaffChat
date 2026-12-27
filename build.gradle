@@ -4,16 +4,18 @@ plugins {
 }
 
 group = 'com.insanestaffchat'
-version = '1.2.0'
+version = '2.0.0'
 
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = 'https://repo.extendedclip.com/releases/' }
 }
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
     compileOnly 'net.luckperms:api:5.4'
+    compileOnly 'me.clip:placeholderapi:2.11.6'
     implementation('net.dv8tion:JDA:5.2.2') {
         exclude module: 'opus-java'
         exclude group: 'org.slf4j'
